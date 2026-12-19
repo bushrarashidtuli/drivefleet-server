@@ -169,6 +169,16 @@ const cancelBooking = async (req, res) => {
     booking.status = "Cancelled";
     await booking.save();
 
+    // Decrease the car's booking count
+    await Car.updateOne(
+      {
+        _id: booking.car,
+        bookingCount: { $gt: 0 },
+      },
+      {
+        $inc: { bookingCount: -1 },
+      },
+    );
     return res.status(200).json({
       success: true,
       message: "Booking cancelled successfully.",
