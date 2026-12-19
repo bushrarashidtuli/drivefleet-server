@@ -1,23 +1,34 @@
-
+const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const Car = require("../models/Car");
 
 // Create a new booking
 const createBooking = async (req, res) => {
   try {
-    const {
-      carId,
-      pickupDate,
-      returnDate,
-      driverNeeded,
-      specialNote,
-    } = req.body;
+    const { carId, pickupDate, returnDate, driverNeeded, specialNote } =
+      req.body;
 
     // Validate required fields
     if (!carId || !pickupDate || !returnDate || !driverNeeded) {
       return res.status(400).json({
         success: false,
         message: "Please provide all required booking details.",
+      });
+    }
+
+    // Validate special note length
+    if (specialNote && String(specialNote).length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: "Special note cannot exceed 500 characters.",
+      });
+    }
+
+    // Validate MongoDB car ID
+    if (!mongoose.Types.ObjectId.isValid(carId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid car ID.",
       });
     }
 
@@ -58,14 +69,14 @@ const createBooking = async (req, res) => {
       (Date.UTC(
         returning.getUTCFullYear(),
         returning.getUTCMonth(),
-        returning.getUTCDate()
+        returning.getUTCDate(),
       ) -
         Date.UTC(
           pickup.getUTCFullYear(),
           pickup.getUTCMonth(),
-          pickup.getUTCDate()
+          pickup.getUTCDate(),
         )) /
-        (1000 * 60 * 60 * 24)
+        (1000 * 60 * 60 * 24),
     );
 
     if (rentalDays < 1) {
@@ -133,7 +144,6 @@ const getMyBookings = async (req, res) => {
   }
 };
 
-
 // Cancel a booking
 const cancelBooking = async (req, res) => {
   try {
@@ -173,7 +183,6 @@ const cancelBooking = async (req, res) => {
     });
   }
 };
-
 
 module.exports = {
   createBooking,
