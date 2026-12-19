@@ -1,3 +1,4 @@
+
 {
   "name": "drivefleet-server",
   "version": "1.0.0",
@@ -8,7 +9,7 @@
     "dev": "node --watch src/server.js"
   },
   "engines": {
-    "node": ">=20.x"
+    "node": "26.x"
   },
   "keywords": [],
   "author": "",
@@ -22,5 +23,10 @@
     "firebase-admin": "^14.7.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "5.10.0"
+    }
   }
 }
