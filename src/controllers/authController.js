@@ -27,7 +27,7 @@ const createSession = async (req, res) => {
     res.cookie("drivefleet_token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "none",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -53,7 +53,7 @@ const logout = (req, res) => {
   res.clearCookie("drivefleet_token", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "none",
   });
 
   return res.status(200).json({
