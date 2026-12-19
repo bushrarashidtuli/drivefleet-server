@@ -1,0 +1,177 @@
+
+const Car = require("../models/Car");
+
+// Get all cars with optional search and filtering
+const getCars = async (req, res) => {
+  try {
+    const { search, type } = req.query;
+
+    const filter = {};
+
+    if (search) {
+      filter.carName = {
+        $regex: search,
+        $options: "i",
+      };
+    }
+
+    if (type && type !== "All") {
+      filter.carType = type;
+    }
+
+    const cars = await Car.find(filter).sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: cars.length,
+      cars,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve cars.",
+    });
+  }
+};
+
+// Get a single car by ID
+const getCarById = async (req, res) => {
+  try {
+    const car = await Car.findById(req.params.id);
+
+    if (!car) {
+      return res.status(404).json({
+        success: false,
+        message: "Car not found.",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      car,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid car ID.",
+    });
+  }
+};
+
+// Add a new car
+const addCar = async (req, res) => {
+  try {
+    const { carName, carImage, carType, price, description } = req.body;
+
+    const newCar = await Car.create({
+      carName,
+      carImage,
+      carType,
+      price,
+      description,
+      owner: req.user.uid,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Car added successfully.",
+      car: newCar,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to add car.",
+    });
+  }
+};
+
+// Get cars added by the logged-in user
+const getMyCars = async (req, res) => {
+  try {
+    const cars = await Car.find({
+      owner: req.user.uid,
+    }).sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: cars.length,
+      cars,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve your cars.",
+    });
+  }
+};
+
+// Update a car
+const updateCar = async (req, res) => {
+  try {
+    const updatedCar = await Car.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        owner: req.user.uid,
+      },
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!updatedCar) {
+      return res.status(404).json({
+        success: false,
+        message: "Car not found or you are not authorized.",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Car updated successfully.",
+      car: updatedCar,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to update car.",
+    });
+  }
+};
+
+// Delete a car
+const deleteCar = async (req, res) => {
+  try {
+    const deletedCar = await Car.findOneAndDelete({
+      _id: req.params.id,
+      owner: req.user.uid,
+    });
+
+    if (!deletedCar) {
+      return res.status(404).json({
+        success: false,
+        message: "Car not found or you are not authorized.",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Car deleted successfully.",
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid car ID.",
+    });
+  }
+};
+
+module.exports = {
+  getCars,
+  getCarById,
+  addCar,
+  getMyCars,
+  updateCar,
+  deleteCar,
+};
