@@ -23,6 +23,18 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+// Handle invalid JSON requests
+app.use((error, req, res, next) => {
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid JSON request body.",
+    });
+  }
+
+  next(error);
+});
+
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/cars", carRoutes);
@@ -33,6 +45,14 @@ app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
     message: "DriveFleet API is running!",
+  });
+});
+
+// Handle unknown API routes
+app.use("/api", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API route not found.",
   });
 });
 
