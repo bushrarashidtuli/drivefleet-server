@@ -48,6 +48,19 @@ app.get("/", (req, res) => {
   });
 });
 
+// API health check
+app.get("/api/health", (req, res) => {
+  const databaseConnected = require("mongoose").connection.readyState === 1;
+
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    message: databaseConnected
+      ? "DriveFleet API and database are healthy."
+      : "Database connection is unavailable.",
+    database: databaseConnected ? "connected" : "disconnected",
+  });
+});
+
 // Handle unknown API routes
 app.use("/api", (req, res) => {
   res.status(404).json({
