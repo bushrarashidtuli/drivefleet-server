@@ -105,15 +105,40 @@ const getMyCars = async (req, res) => {
   }
 };
 
-// Update a car
+
+// Update a car securely
 const updateCar = async (req, res) => {
   try {
+    const { carName, carImage, carType, price, description } = req.body;
+
+    const allowedUpdates = {
+      carName,
+      carImage,
+      carType,
+      price,
+      description,
+    };
+
+    // Remove fields that were not provided
+    Object.keys(allowedUpdates).forEach((key) => {
+      if (allowedUpdates[key] === undefined) {
+        delete allowedUpdates[key];
+      }
+    });
+
+    if (Object.keys(allowedUpdates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide at least one field to update.",
+      });
+    }
+
     const updatedCar = await Car.findOneAndUpdate(
       {
         _id: req.params.id,
         owner: req.user.uid,
       },
-      req.body,
+      { $set: allowedUpdates },
       {
         new: true,
         runValidators: true,
@@ -139,6 +164,7 @@ const updateCar = async (req, res) => {
     });
   }
 };
+
 
 // Delete a car
 const deleteCar = async (req, res) => {
