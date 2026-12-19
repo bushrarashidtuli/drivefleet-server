@@ -1,10 +1,17 @@
-
 const Car = require("../models/Car");
 
 // Get all cars with optional search and filtering
 const getCars = async (req, res) => {
   try {
-    const { search, type } = req.query;
+    const search = String(req.query.search || "").trim();
+    const type = String(req.query.type || "").trim();
+
+    if (search.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Search term cannot exceed 100 characters.",
+      });
+    }
 
     const filter = {};
 
@@ -105,7 +112,6 @@ const getMyCars = async (req, res) => {
   }
 };
 
-
 // Update a car securely
 const updateCar = async (req, res) => {
   try {
@@ -142,7 +148,7 @@ const updateCar = async (req, res) => {
       {
         new: true,
         runValidators: true,
-      }
+      },
     );
 
     if (!updatedCar) {
@@ -164,7 +170,6 @@ const updateCar = async (req, res) => {
     });
   }
 };
-
 
 // Delete a car
 const deleteCar = async (req, res) => {
