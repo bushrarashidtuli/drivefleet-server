@@ -1,3 +1,4 @@
+
 const Car = require("../models/Car");
 
 // Get all cars with optional search and filtering
@@ -68,13 +69,25 @@ const getCarById = async (req, res) => {
 // Add a new car
 const addCar = async (req, res) => {
   try {
-    const { carName, carImage, carType, price, description } = req.body;
+    const {
+      carName,
+      carImage,
+      carType,
+      price,
+      seats,
+      pickupLocation,
+      availability,
+      description,
+    } = req.body;
 
     const newCar = await Car.create({
       carName,
       carImage,
       carType,
       price,
+      seats,
+      pickupLocation,
+      availability,
       description,
       owner: req.user.uid,
     });
@@ -115,13 +128,25 @@ const getMyCars = async (req, res) => {
 // Update a car securely
 const updateCar = async (req, res) => {
   try {
-    const { carName, carImage, carType, price, description } = req.body;
+    const {
+      carName,
+      carImage,
+      carType,
+      price,
+      seats,
+      pickupLocation,
+      availability,
+      description,
+    } = req.body;
 
     const allowedUpdates = {
       carName,
       carImage,
       carType,
       price,
+      seats,
+      pickupLocation,
+      availability,
       description,
     };
 
@@ -148,7 +173,7 @@ const updateCar = async (req, res) => {
       {
         new: true,
         runValidators: true,
-      },
+      }
     );
 
     if (!updatedCar) {

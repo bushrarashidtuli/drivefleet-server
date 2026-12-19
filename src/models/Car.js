@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const carSchema = new mongoose.Schema(
@@ -14,12 +15,29 @@ const carSchema = new mongoose.Schema(
     carType: {
       type: String,
       required: true,
-      enum: ["Sedan", "SUV", "Luxury", "Electric"],
+      enum: ["Sedan", "SUV", "Luxury", "Electric", "Hatchback"],
     },
     price: {
       type: Number,
       required: true,
       min: 1,
+    },
+    seats: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 20,
+    },
+    pickupLocation: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    availability: {
+      type: String,
+      enum: ["Available", "Unavailable"],
+      default: "Available",
+      required: true,
     },
     description: {
       type: String,
